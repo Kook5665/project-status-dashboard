@@ -1,0 +1,75 @@
+﻿{
+    "updatedAt":  "2026-12-23",
+    "projects":  [
+                     {
+                         "id":  "p1",
+                         "n":  1,
+                         "name":  "บ้านพักอาศัยข้าราชการ",
+                         "place":  "ด่านศุลกากรปาดังเบซาร์ อ.สะเดา จ.สงขลา",
+                         "value":  167247642.57,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/1-9ryKu4B_1VeB15NKckO8G65r3ftcheK"
+                     },
+                     {
+                         "id":  "p2",
+                         "n":  2,
+                         "name":  "โรงบาลสมเด็จพยุพราชยะหา",
+                         "place":  "จังหวัดยะลา",
+                         "value":  800000000,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/1Me3vuuDJDlqN2gYikcv9VwOT04HojKzj"
+                     },
+                     {
+                         "id":  "p3",
+                         "n":  3,
+                         "name":  "โรงพยาบาลหนองกี่",
+                         "place":  "ตำบลทุ่งกระตาดพัฒนา อำเภอหนองกี่ จังหวัดบุรีรัมย์",
+                         "value":  800000000,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/1vhvZJdkFjVp1u0UgVp5lepXneJnqL7KM"
+                     },
+                     {
+                         "id":  "p4",
+                         "n":  4,
+                         "name":  "สวนสัตว์คลอง6",
+                         "place":  "แขวงดุสิต กทม.",
+                         "value":  5000000000,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/1Ixryh6fJ436bxuRne1ZGMIOCgw2uZw3q"
+                     },
+                     {
+                         "id":  "p5",
+                         "n":  5,
+                         "name":  "อาคารสำนักงานคุมประพฤติจังหวัดนครราชสีมา",
+                         "place":  "ตำบลปรุใหญ่ อำเภอเมืองนครราชสีมา จังหวัดนครราชสีมา",
+                         "value":  38000000,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/1vR3aZvqwwUdx4sCFEaF8lU-gR-ybed5k"
+                     },
+                     {
+                         "id":  "p6",
+                         "n":  6,
+                         "name":  "ถนนกุสุมาลย์-ท่าอุเทน",
+                         "place":  "อ.โพนสวรรค์ - อ.ท่าอุเทน",
+                         "value":  705070000,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/1lEAyB7s7cq6oWawUZC8pcLUuFfESu-0n"
+                     },
+                     {
+                         "id":  "p7",
+                         "n":  7,
+                         "name":  "ถนนลาดหลุมแก้ว-บางประอิน",
+                         "place":  "ลาดหลุมแก้ว-บางปะอิน",
+                         "value":  825265500,
+                         "status":  "จัดหาทีมรับงาน",
+                         "note":  "",
+                         "link":  "https://drive.google.com/drive/folders/11ZQ9fP26LrUIn_0njfd16zbVde_DoHj6"
+                     }
+                 ]
+}
