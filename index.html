@@ -119,7 +119,7 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
 
 <script>
 const PASS_HASH='ac3704c5e852cec884a7695a2da26aaed697dae6bdb1d6ae830698e4e3666309';
-const DEFAULT_DRIVE_SCRIPT_URL=''; // เมื่อได้ Web App URL (/exec) จากคุณกุ๊ก สามารถใส่ค่ากลางตรงนี้เพื่อให้เปิดใช้ได้ทุกเครื่องทันที
+const DEFAULT_DRIVE_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzJdarCEp25lDl65deX_FPil7H3O3EcX7ruGR2cNQVfYmmtIYmHXxdW0b0C_Io2nr5AAA/exec'; // เมื่อได้ Web App URL (/exec) จากคุณกุ๊ก สามารถใส่ค่ากลางตรงนี้เพื่อให้เปิดใช้ได้ทุกเครื่องทันที
 const STORE_KEY='project_status_data_v1';
 const AUTH_KEY='project_status_unlocked_v1';
 const DRV_URL_KEY='project_status_drive_api_v1';
@@ -351,3 +351,4 @@ $('btnLogout').onclick=lock;
 
 if(sessionStorage.getItem(AUTH_KEY)==='1'){unlock();}else{$('lpass').focus();}
 </script></body></html>
+
