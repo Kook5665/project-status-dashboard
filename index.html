@@ -42,6 +42,8 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
 .btn-link{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:500}
 .btn-link:hover{opacity:.92}
 .note-bar{font-size:13px;color:var(--sub);margin:6px 0 12px}
+.cfg-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.cfg-box summary{cursor:pointer;font-weight:600;font-size:14px}
 </style></head><body>
 <header>
   <svg viewBox="0 0 70 56" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M2 26L27 6l20 16M9 22v32M22 54V30h13v24M42 54V18h9M51 18l15 9v27M57 34v20M2 54h66"/></svg>
@@ -97,8 +99,19 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
   <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <a id="ol" class="btn-link" target="_blank" rel="noopener" hidden>เปิดโฟลเดอร์ Google Drive ของโครงการนี้</a>
     <a href="https://drive.google.com/drive/folders/161HIJHYOZr4KJS8H9h1Ul0379dPNknhw" target="_blank" rel="noopener">เปิดโฟลเดอร์หลัก "ไฟล์โครงการ"</a>
+    <button type="button" id="rf">รีเฟรชไฟล์จาก Drive</button>
   </p>
   <div class="fr"><input id="lk" type="url" style="flex:1;min-width:180px" placeholder="วางลิงก์โฟลเดอร์จาก Google Drive" aria-label="ลิงก์โฟลเดอร์จาก Drive"><button id="sl">บันทึกลิงก์</button></div>
+  <p id="dm" role="status"></p>
+  <div class="dg" id="drv"></div>
+  <details class="cfg-box" id="drvCfgBox">
+    <summary>ตั้งค่าการดึงรายการไฟล์ Google Drive อัตโนมัติ (Apps Script URL)</summary>
+    <small style="margin:6px 0">วาง Web App URL (ลงท้ายด้วย /exec) จาก Google Apps Script เพื่อแสดงการ์ดไฟล์และปุ่มเปิดอ่าน/ดาวน์โหลดในหน้านี้</small>
+    <div class="fr" style="border:0;padding-bottom:0">
+      <input id="drvApi" type="url" style="flex:1;min-width:180px" placeholder="https://script.google.com/macros/s/.../exec" aria-label="Google Apps Script Web App URL">
+      <button type="button" class="p" id="saveDrvApi">บันทึกและโหลดไฟล์</button>
+    </div>
+  </details>
   <p id="fm" role="status"></p>
   <p><button id="close">ปิด</button></p>
 </div></dialog>
@@ -106,13 +119,20 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
 
 <script>
 const PASS_HASH='ac3704c5e852cec884a7695a2da26aaed697dae6bdb1d6ae830698e4e3666309';
+const DEFAULT_DRIVE_SCRIPT_URL=''; // เมื่อได้ Web App URL (/exec) จากคุณกุ๊ก สามารถใส่ค่ากลางตรงนี้เพื่อให้เปิดใช้ได้ทุกเครื่องทันที
 const STORE_KEY='project_status_data_v1';
 const AUTH_KEY='project_status_unlocked_v1';
+const DRV_URL_KEY='project_status_drive_api_v1';
+const FOLDER='application/vnd.google-apps.folder';
 const S=['จัดหาทีมรับงาน','ได้ทีมรับงานแล้ว','กำลังดำเนินการ','เสร็จสิ้น'],SC=['#fcaf17','#0a66c2','#6a3fa0','#388e3c'],PC=['#0057ad','#fcaf17','#388e3c','#6a3fa0','#4da6ff','#129b8f','#607080','#c2485a'];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const f=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 let data=[],edit=null,armed=null,cur=null;
+
+function getDriveApiUrl(){
+  return (localStorage.getItem(DRV_URL_KEY)||DEFAULT_DRIVE_SCRIPT_URL||'').trim();
+}
 
 async function sha256Hex(str){
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
@@ -149,6 +169,40 @@ function draw(){
   donut($('d2'),S.map((s,i)=>({l:s,c:SC[i],v:data.filter(x=>x.status===s).length})),v=>v+' โครงการ');
   const q=$('q').value.trim(),s=$('fs').value;
   $('rows').innerHTML=data.map((x,i)=>({x,i})).filter(({x})=>(!s||x.status===s)&&((x.name||'')+(x.place||'')).includes(q)).map(({x,i})=>`<tr><td>${i+1}</td><td><button class="n" data-o="${esc(x.id)}">${esc(x.name)}</button></td><td>${esc(x.place||'')}</td><td class="r">${f(x.value)}<br><small>${total?(Number(x.value||0)/total*100).toFixed(2):0}%</small></td><td><select data-s="${esc(x.id)}" aria-label="สถานะ" style="border-left:6px solid ${SC[S.indexOf(x.status)]||SC[0]}">${S.map(v=>`<option${v===x.status?' selected':''}>${v}</option>`).join('')}</select></td><td class="r"><button data-e="${esc(x.id)}">แก้ไข</button> <button data-x="${esc(x.id)}">${armed===x.id?'ยืนยันลบ':'ลบ'}</button></td></tr>`).join('')||'<tr><td colspan="6">ไม่พบรายการ</td></tr>';
+}
+
+async function loadDrive(x){
+  const box=$('drv'),m=t=>{if(cur===x.id)$('dm').textContent=t};
+  box.textContent='';
+  const apiUrl=getDriveApiUrl();
+  $('drvApi').value=apiUrl;
+  if(!apiUrl){
+    m('ยังไม่ได้เชื่อมต่อ Google Apps Script สำหรับดึงรายชื่อไฟล์ (กดตั้งค่าด้านล่างเพื่อวาง Web App URL หรือกดปุ่มเปิดโฟลเดอร์ด้านบนได้ทันที)');
+    return;
+  }
+  m('กำลังโหลดรายการไฟล์จาก Google Drive…');
+  try{
+    const folderId=(x.link||'').match(/\/folders\/([\w-]+)/)?.[1]||'';
+    const res=await fetch(apiUrl,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({passHash:PASS_HASH,folderId,projectName:x.name})
+    });
+    const out=await res.json();
+    if(cur!==x.id)return;
+    if(!out.ok){m('โหลดไฟล์จาก Drive ไม่สำเร็จ: '+(out.error||'unknown'));return}
+    if(!out.found){m('ไม่พบโฟลเดอร์ชื่อ "'+x.name+'" ใน "ไฟล์โครงการ" กรุณาตรวจสอบลิงก์โฟลเดอร์ด้านบน');return}
+    const l=out.files||[];
+    box.innerHTML=l.map(v=>{
+      const d=v.mimeType===FOLDER,e=d?'โฟลเดอร์':(v.fileExtension||'ไฟล์').toUpperCase().slice(0,5),c=d?'#e3a018':e==='PDF'?'#c62f2f':/JPE?G|PNG|GIF|WEBP/.test(e)?'#388e3c':/XLS|CSV/.test(e)?'#1b7a48':'#0057ad';
+      const open=String(v.viewUrl||'').startsWith('https://')?`<a href="${esc(v.viewUrl)}" target="_blank" rel="noopener">เปิดอ่าน</a>`:'';
+      const dl=(!d&&String(v.downloadUrl||'').startsWith('https://'))?`<a href="${esc(v.downloadUrl)}" target="_blank" rel="noopener">ดาวน์โหลด</a>`:'';
+      return `<div class="df"><em style="background:${c}">${esc(e)}</em><span>${esc(v.title)}<small>${v.fileSize?(v.fileSize/1048576).toFixed(2)+' MB':''}</small></span><p>${open}${dl}</p></div>`;
+    }).join('');
+    m(l.length?'พบ '+l.length+' รายการ':'โฟลเดอร์นี้ยังไม่มีไฟล์');
+  }catch(e){
+    m('เชื่อมต่อ Google Apps Script ไม่สำเร็จ กรุณาตรวจสอบ Web App URL หรือลองกดรีเฟรชอีกครั้ง');
+  }
 }
 
 async function loadInitial(forceRemote=false){
@@ -198,6 +252,7 @@ function show(id){
   cur=id;$('dt').textContent=x.name;
   $('di').textContent=`สถานที่: ${x.place||'-'} | มูลค่างาน: ${f(x.value)} บาท | สถานะ: ${x.status}`;
   $('note').value=x.note||'';$('lk').value=x.link||'';setLink(x.link);say('');
+  loadDrive(x);
   $('dlg').showModal();
 }
 
@@ -237,11 +292,19 @@ $('rows').onclick=e=>{
 };
 
 $('close').onclick=()=>$('dlg').close();
+$('rf').onclick=()=>{const x=data.find(r=>r.id===cur);if(x)loadDrive(x)};
+$('saveDrvApi').onclick=()=>{
+  const u=$('drvApi').value.trim();
+  if(u&&!u.startsWith('https://script.google.com/')){say('URL ต้องขึ้นต้นด้วย https://script.google.com/');return}
+  if(u) localStorage.setItem(DRV_URL_KEY,u); else localStorage.removeItem(DRV_URL_KEY);
+  say(u?'บันทึกลิงก์ Apps Script แล้ว':'ล้างลิงก์ Apps Script แล้ว');
+  const x=data.find(r=>r.id===cur);if(x)loadDrive(x);
+};
 $('sl').onclick=()=>{
   const u=$('lk').value.trim();
   if(u&&!u.startsWith('https://')){say('ลิงก์ต้องขึ้นต้นด้วย https://');return}
   const item=data.find(r=>r.id===cur);
-  if(item){item.link=u;persist();setLink(u);say('บันทึกลิงก์แล้ว');}
+  if(item){item.link=u;persist();setLink(u);say('บันทึกลิงก์แล้ว');loadDrive(item);}
 };
 $('sn').onclick=()=>{
   const item=data.find(r=>r.id===cur);
