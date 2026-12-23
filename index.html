@@ -17,7 +17,7 @@ main{max-width:1400px;margin:-22px auto 0;padding:0 24px 16px;position:relative}
 h2{margin:0;padding:14px 24px;color:#fff;font-size:21px;background:linear-gradient(120deg,#06346e 0 78%,#0a4a99 78% 84%,#06346e 84% 88%,#0a4a99 88% 92%,#06346e 92%)}
 .w{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:16px}.w svg{width:270px;max-width:100%;flex:none;margin:auto}ul{list-style:none;padding:0;margin:0;flex:1;min-width:250px}
 li{display:flex;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-weight:500}li i{width:20px;height:20px;border-radius:50%;flex:none}li span{flex:1;min-width:0}li strong{background:#e3eefc;border-radius:12px;padding:4px 10px;min-width:82px;text-align:center}
-#d2 li{padding:12px 0}#d2 li:first-child strong{background:#ffedc7;color:#a85a00}
+#d2 li{padding:8px 0}#d2 li:first-child strong{background:#ffedc7;color:#a85a00}
 .t{overflow-x:auto;padding:0 16px 16px}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.r{text-align:right;white-space:nowrap}
 input,select,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}button{cursor:pointer}.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 0;margin-bottom:8px}#form input{flex:1;min-width:160px}[hidden]{display:none!important}
@@ -82,7 +82,7 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
       <form class="bar" id="form" hidden>
         <input id="fn" placeholder="ชื่อโครงการ" required>
         <input id="fp" placeholder="สถานที่">
-        <input id="fv" type="number" min="0" step="0.01" placeholder="มูลค่างาน (บาท)" required>
+        <input id="fv" type="number" min="0" step="0.01" placeholder="มูลค่างาน (บาท)" required><select id="fstat" aria-label="สถานะโครงการ"></select>
         <button class="p">บันทึก</button>
         <button type="button" id="cancel">ยกเลิก</button>
       </form>
@@ -124,7 +124,7 @@ const STORE_KEY='project_status_data_v1';
 const AUTH_KEY='project_status_unlocked_v1';
 const DRV_URL_KEY='project_status_drive_api_v1';
 const FOLDER='application/vnd.google-apps.folder';
-const S=['จัดหาทีมรับงาน','ได้ทีมรับงานแล้ว','กำลังดำเนินการ','เสร็จสิ้น'],SC=['#fcaf17','#0a66c2','#6a3fa0','#388e3c'],PC=['#0057ad','#fcaf17','#388e3c','#6a3fa0','#4da6ff','#129b8f','#607080','#c2485a'];
+const S=['จัดหาทีมรับงาน','เซ็นสัญญาแล้ว','เซ็นสัญญาทีมอื่น','กำลังดำเนินการ','เสร็จสิ้น'],SC=['#fcaf17','#0a66c2','#d94848','#6a3fa0','#388e3c'],PC=['#0057ad','#fcaf17','#388e3c','#6a3fa0','#4da6ff','#129b8f','#607080','#c2485a'];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const f=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 
@@ -150,7 +150,7 @@ function normalize(list){
     name:String(item.name||''),
     place:String(item.place||''),
     value:Number(item.value||0),
-    status:S.includes(item.status)?item.status:S[0],
+    status:(item.status==='ได้ทีมรับงานแล้ว'?'เซ็นสัญญาแล้ว':(S.includes(item.status)?item.status:S[0])),
     note:String(item.note||''),
     link:String(item.link||'')
   })).sort((a,b)=>a.n-b.n);
@@ -210,7 +210,7 @@ async function loadInitial(forceRemote=false){
   if(!forceRemote){
     try{
       const saved=localStorage.getItem(STORE_KEY);
-      if(saved){data=normalize(JSON.parse(saved));$('msg').textContent='';draw();return;}
+      if(saved){const parsedSaved=JSON.parse(saved);data=normalize(parsedSaved);if(JSON.stringify(parsedSaved).includes('ได้ทีมรับงานแล้ว'))persist();$('msg').textContent='';draw();return;}
     }catch(e){}
   }
   try{
@@ -256,21 +256,21 @@ function show(id){
   $('dlg').showModal();
 }
 
-$('fs').innerHTML='<option value="">ทุกสถานะ</option>'+S.map(s=>`<option>${s}</option>`).join('');
+$('fs').innerHTML='<option value="">ทุกสถานะ</option>'+S.map(s=>`<option>${s}</option>`).join('');$('fstat').innerHTML=S.map(s=>`<option>${s}</option>`).join('');
 $('q').oninput=$('fs').onchange=draw;
 
-function openForm(x){edit=x||null;$('form').hidden=false;$('fn').value=x?x.name:'';$('fp').value=x?x.place:'';$('fv').value=x?x.value:'';$('fn').focus()}
+function openForm(x){edit=x||null;$('form').hidden=false;$('fn').value=x?x.name:'';$('fp').value=x?x.place:'';$('fv').value=x?x.value:'';$('fstat').value=(x&&S.includes(x.status))?x.status:S[0];$('fn').focus()}
 $('add').onclick=()=>openForm();
 $('cancel').onclick=()=>$('form').hidden=true;
 
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const d={name:$('fn').value.trim(),place:$('fp').value.trim(),value:+$('fv').value};
+  const d={name:$('fn').value.trim(),place:$('fp').value.trim(),value:+$('fv').value,status:S.includes($('fstat').value)?$('fstat').value:S[0]};
   if(edit){
     Object.assign(edit,d);
   }else{
     const maxN=data.reduce((m,x)=>Math.max(m,Number(x.n||0)),0);
-    data.push({id:'p'+Date.now(),n:maxN+1,...d,status:S[0],note:'',link:''});
+    data.push({id:'p'+Date.now(),n:maxN+1,...d,note:'',link:''});
   }
   persist();draw();$('form').hidden=true;
 };
@@ -351,4 +351,5 @@ $('btnLogout').onclick=lock;
 
 if(sessionStorage.getItem(AUTH_KEY)==='1'){unlock();}else{$('lpass').focus();}
 </script></body></html>
+
 
