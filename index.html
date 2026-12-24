@@ -38,7 +38,6 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
 #loginBox h2{margin:-28px -28px 20px;border-radius:18px 18px 0 0}
 #loginBox form{display:flex;flex-direction:column;gap:12px}
 #loginBox input{width:100%;font-size:16px;padding:10px 12px}
-.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .btn-link{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:500}
 .btn-link:hover{opacity:.92}
 .note-bar{font-size:13px;color:var(--sub);margin:6px 0 12px}
@@ -72,12 +71,6 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
         <input id="q" placeholder="ค้นหาโครงการหรือสถานที่" aria-label="ค้นหา">
         <select id="fs" aria-label="กรองสถานะ"></select>
         <button class="p" id="add">เพิ่มโครงการ</button>
-        <div class="tools">
-          <button type="button" id="btnExport">สำรองข้อมูล JSON</button>
-          <button type="button" id="btnImport">นำเข้า JSON</button>
-          <button type="button" id="btnReset">รีเซ็ตตามข้อมูลหลัก</button>
-          <input type="file" id="importFile" accept=".json,application/json" hidden>
-        </div>
       </div>
       <form class="bar" id="form" hidden>
         <input id="fn" placeholder="ชื่อโครงการ" required>
@@ -88,7 +81,7 @@ dialog{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding
       </form>
       <div class="t"><table><thead><tr><th>ลำดับ</th><th>โครงการ</th><th>สถานที่</th><th class="r">มูลค่างาน/บาท</th><th>สถานะ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     </section>
-    <p class="note-bar">* การเพิ่ม แก้ไข ลบ และเปลี่ยนสถานะจะบันทึกไว้ในเบราว์เซอร์เครื่องนี้ทันที (กด "สำรองข้อมูล JSON" เพื่อเก็บไฟล์หรือส่งอัปเดตขึ้นระบบกลาง)</p>
+    <p class="note-bar">* การเพิ่ม แก้ไข ลบ และเปลี่ยนสถานะจะบันทึกไว้ในเบราว์เซอร์เครื่องนี้ทันที</p>
   </div>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div class="in">
@@ -311,29 +304,7 @@ $('sn').onclick=()=>{
   if(item){item.note=$('note').value;persist();say('บันทึกรายละเอียดแล้ว');}
 };
 
-$('btnExport').onclick=()=>{
-  const blob=new Blob([JSON.stringify({updatedAt:new Date().toISOString().slice(0,10),projects:data},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='project-status-data-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
-};
 
-$('btnImport').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
-  const file=e.target.files?.[0];e.target.value='';if(!file)return;
-  try{
-    const parsed=JSON.parse(await file.text());
-    const list=Array.isArray(parsed)?parsed:(parsed.projects||[]);
-    if(!list.length){$('msg').textContent='ไม่พบรายการโครงการในไฟล์ JSON';return}
-    data=normalize(list);persist();draw();
-    $('msg').textContent='นำเข้าข้อมูลสำเร็จ '+data.length+' โครงการ';
-  }catch(err){$('msg').textContent='นำเข้า JSON ไม่สำเร็จ: '+(err.message||err)}
-};
-
-$('btnReset').onclick=()=>{
-  if(confirm('รีเซ็ตข้อมูลในเครื่องนี้ให้กลับไปตรงกับข้อมูลหลักล่าสุดบนเว็บ?')){
-    localStorage.removeItem(STORE_KEY);
-    loadInitial(true);
-  }
-};
 
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();$('authMsg').textContent='';
@@ -351,5 +322,6 @@ $('btnLogout').onclick=lock;
 
 if(sessionStorage.getItem(AUTH_KEY)==='1'){unlock();}else{$('lpass').focus();}
 </script></body></html>
+
 
 
